@@ -21,14 +21,14 @@
 pip install wasi-perl
 ```
 
-wasi-perl is Perl 5.42 compiled to WebAssembly (`wasm32-wasip1`) as one static binary, with the core XS modules linked in and the pure-Perl core library beside it. It is built to run the Perl that AI agents write, above all `perl -ne`, `-pi -e`, `-lane` and `-0777` one-liners over files, kept apart from the host process. By default the sandbox sees no host files, cannot write anything and has no network.
+wasi-perl is Perl 5.42 compiled to WebAssembly (`wasm32-wasip1`) as one static binary, with the core XS modules linked in and the pure-Perl core library beside it. It is built to run the Perl that AI agents write, above all `perl -ne`, `-pi -e`, `-lane` and `-0777` one-liners over files, kept apart from the host. By default the sandbox sees no host files, cannot write anything and has no network.
 
 Run it from Python, from the command line, or load the same `perl.wasm` into any WebAssembly host that supports exception handling and SIMD128.
 
 - **Safe by default.** No host folder, no network and nothing writable unless you grant it. Every call has a deadline, a memory cap and an output cap. `fork`, `exec`, `system`, backticks, pipe opens and signal handlers die with "… is not available in the wasi-perl sandbox", which `eval` can catch.
-- **Native behaviour.** Every release runs Perl's own `t/` suite, a set of agent-style one-liners compared byte for byte with native perl 5.42.3 (two differ on Windows, as its filesystem does), and sandbox escape tests, on Linux (x86-64 and arm64), macOS (arm64) and Windows (x86-64).
+- **Native behaviour.** Every release runs a set of agent-style one-liners compared byte for byte with native perl 5.42.3 (two differ on Windows, as its filesystem does) and sandbox escape tests on Linux (x86-64 and arm64), macOS (arm64) and Windows (x86-64), and Perl's own `t/` suite on Linux.
 - **Fast JSON and CSV.** Cpanel::JSON::XS and Text::CSV_XS are compiled in, behind `JSON::MaybeXS` and `Text::CSV`. [Fast Perl](https://github.com/ClayGendron/wasi-perl/blob/main/docs/fast-perl.md) says which forms of common programs cost several times fewer instructions.
-- **Files from your own code.** A mount serves the guest's files from a Python object of yours instead of a host folder.
+- **Files from your own code.** A mount serves the sandboxed program's files from a Python object of yours instead of a host folder.
 - **Modules loaded ahead of time.** A preload image you make at install time starts each call with its modules already compiled.
 - **A sibling of [wasi-python](https://github.com/ClayGendron/wasi-python).** Mounts and preload images use wasi-python's API, name for name.
 
@@ -46,7 +46,7 @@ Requires Python 3.11 or later and installs `wasmtime` (`>=51,<52`). The wheel ca
 
 - [Modules](https://github.com/ClayGendron/wasi-perl/blob/main/docs/modules.md): what is linked in, what comes from CPAN, what is left out and why, and how to add Perl code of your own.
 - [The sandbox](https://github.com/ClayGendron/wasi-perl/blob/main/docs/sandbox.md): what a guest cannot do, what still works, and what differs from native Perl.
-- [Fast Perl](https://github.com/ClayGendron/wasi-perl/blob/main/docs/fast-perl.md): the fast way to write common programs in the sandbox, with each speed-up measured.
+- [Fast Perl](https://github.com/ClayGendron/wasi-perl/blob/main/docs/fast-perl.md): the fast way to write common programs in the sandbox, with each speed-up measured, and why `File::Find` needs a `cwd`.
 - [Mounts](https://github.com/ClayGendron/wasi-perl/blob/main/docs/mounts.md): serving the guest's files from your own code.
 - [Preload images](https://github.com/ClayGendron/wasi-perl/blob/main/docs/snapshots.md): starting calls with their modules loaded, and keeping an image private.
 - [Changelog](https://github.com/ClayGendron/wasi-perl/blob/main/CHANGELOG.md) and [security policy](https://github.com/ClayGendron/wasi-perl/blob/main/SECURITY.md).
@@ -64,7 +64,7 @@ print(done.exit_code, done.stdout.decode())
 0 2,4,6,8,10
 ```
 
-`run` returns a `Completed` with `exit_code`, `stdout`, `stderr` (bytes), `trapped` (`None`, `"deadline"`, `"out of fuel"`, `"out of file calls"`, or wasmtime's words for another trap), `fuel_used`, `truncated` and `files`, the record of a call with mounts. An uncaught `die` is exit code 255, as in native Perl. Nothing the program does makes `run` raise.
+`run` returns a `Completed` with `exit_code`, `stdout`, `stderr` (bytes), `trapped` (`None`, `"deadline"`, `"out of fuel"`, `"out of file calls"`, or wasmtime's words for another trap), `fuel_used`, `truncated`, `files`, the record of a call with mounts, and `image_sha256`, the image a call from a preload image started from. An uncaught `die` is exit code 255, as in native Perl. Nothing the program does makes `run` raise.
 
 # Grants
 

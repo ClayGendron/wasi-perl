@@ -1,4 +1,7 @@
-"""Render a line of text in IBM Plex Sans as SVG outlines (no font load at view time)."""
+"""Render a line of text in IBM Plex Sans as SVG outlines (no font load at view time).
+
+wasi-python's script (context/research/2026-10-22-the-readme-banner/make_banner.py), unchanged.
+"""
 import sys
 from pathlib import Path
 

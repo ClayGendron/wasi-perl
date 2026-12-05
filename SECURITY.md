@@ -19,11 +19,11 @@ Only the newest release is supported; a fix goes into the next release, and olde
 - **The limits.** A guest that runs past its deadline, fuel, memory, output or file-call cap, or a call that keeps host resources after it ends.
 - **The runner.** Anything a guest does that makes `wasi_perl.run` raise, crash the host process, or return another call's result. The same for an argument that silently removes a limit or changes what the guest sees, and for a grant the runner should have refused.
 - **Preload images.** A call from an image that sees another call's data, or an image whose seed or contents reach a guest that was not given it.
-- **The release supply chain.** A release asset that fails attestation, or whose bytes differ from what its pins rebuild.
+- **The release supply chain.** A release asset that fails attestation, or that its attestation ties to a workflow or commit other than this repository's release workflow at the release's tag.
 
 ## Upstream
 
-The runner needs wasmtime-py 51 (`wasmtime>=51,<52`). It refuses any other major version with an `ImportError` before it runs a guest: a wasmtime-py older than 51 lets a guest on Windows reach outside its grant with a drive-relative name (GHSA-f2pq-268w-886c). An embedder who runs `perl.wasm` with their own wasmtime needs 51.0.0, 50.0.3, 49.0.7, 48.0.10 or 36.0.22 or later on its line.
+The runner needs wasmtime-py 51 (`wasmtime>=51,<52`). It refuses any other major version with an `ImportError` before it runs a guest: a wasmtime-py older than 51 lets a guest on Windows reach outside its grant with a drive-relative name (GHSA-f2pq-268w-886c). An embedder who runs `perl.wasm` with their own wasmtime needs one with that fix: 51.0.0 or later, or at least 50.0.3, 49.0.7, 48.0.10 or 36.0.22 on those lines.
 
 ## Verify a download
 
