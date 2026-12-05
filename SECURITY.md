@@ -30,7 +30,8 @@ The runner needs wasmtime-py 51 (`wasmtime>=51,<52`). It refuses any other major
 Every release asset, the wheel and the sdist among them, carries a build provenance attestation signed by this repository's release workflow. To check one:
 
 ```
-gh attestation verify perl.wasm --repo ClayGendron/wasi-perl
+gh attestation verify perl.wasm --repo ClayGendron/wasi-perl \
+  --signer-workflow ClayGendron/wasi-perl/.github/workflows/release.yml
 ```
 
 ## Out of scope

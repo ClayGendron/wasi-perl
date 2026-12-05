@@ -45,9 +45,9 @@ Requires Python 3.11 or later and installs `wasmtime` (`>=51,<52`). The wheel ca
 # Documentation
 
 - [Modules](https://github.com/ClayGendron/wasi-perl/blob/main/docs/modules.md): what is linked in, what comes from CPAN, what is left out and why, and how to add Perl code of your own.
-- [The sandbox](https://github.com/ClayGendron/wasi-perl/blob/main/docs/sandbox.md): what a guest cannot do, what still works, and what differs from native Perl.
+- [The sandbox](https://github.com/ClayGendron/wasi-perl/blob/main/docs/sandbox.md): what a sandboxed program cannot do, what still works, and what differs from native Perl.
 - [Fast Perl](https://github.com/ClayGendron/wasi-perl/blob/main/docs/fast-perl.md): the fast way to write common programs in the sandbox, with each speed-up measured, and why `File::Find` needs a `cwd`.
-- [Mounts](https://github.com/ClayGendron/wasi-perl/blob/main/docs/mounts.md): serving the guest's files from your own code.
+- [Mounts](https://github.com/ClayGendron/wasi-perl/blob/main/docs/mounts.md): serving the sandboxed program's files from your own code.
 - [Preload images](https://github.com/ClayGendron/wasi-perl/blob/main/docs/snapshots.md): starting calls with their modules loaded, and keeping an image private.
 - [Changelog](https://github.com/ClayGendron/wasi-perl/blob/main/CHANGELOG.md) and [security policy](https://github.com/ClayGendron/wasi-perl/blob/main/SECURITY.md).
 

@@ -57,12 +57,12 @@ pip install wasi-perl
 - 226 agent-style one-liners (`-ne`, `-pi -e`, `-lane`, `-F`, `-0777`, `-00`, modules, errors, Unicode, paths), byte for byte against native perl 5.42.3, on Linux x86-64 and arm64, macOS arm64 and Windows x86-64. Two cases differ on a Windows host, each allowed with its reason: NTFS gives a directory a size of 0, and writing to a directory there fails with EINVAL, not EISDIR.
 - wasi-python's sandbox escape tests, ported to Perl: reads outside a grant, `../` and absolute climbs, links made by the host or the guest, every kind of write to a read-only grant, FIFOs, a guest that sleeps forever, and planted code; and the same for mounts.
 
-Every figure in these notes comes from a measurement memo under [`context/research/`](https://github.com/ClayGendron/wasi-perl/tree/v0.1.0/context/research), with the command that produced it.
+Every time, size and instruction count in these notes comes from a measurement memo under [`context/research/`](https://github.com/ClayGendron/wasi-perl/tree/v0.1.0/context/research), with the command that produced it.
 
 ### Known issue
 
-- Under Python 3.11, a `run()` still writing the guest's output on a daemon thread when the interpreter shuts down can abort the process at exit. Let calls finish, or join their threads, before the process exits.
+- Under Python 3.11, and probably 3.12, a `run()` still writing the guest's output on a daemon thread when the interpreter shuts down can abort the process at exit. Let calls finish, or join their threads, before the process exits.
 
 ### Verify a download
 
-Every asset of this release carries a build provenance attestation from the release workflow: `gh attestation verify perl.wasm --repo ClayGendron/wasi-perl`.
+Every asset of this release carries a build provenance attestation from the release workflow: `gh attestation verify perl.wasm --repo ClayGendron/wasi-perl --signer-workflow ClayGendron/wasi-perl/.github/workflows/release.yml`.

@@ -22,7 +22,7 @@ The README shows them through a `<picture>` element with one `<source>` per sche
 
 ## How
 
-`make_banner.py` beside this memo is wasi-python's script, unchanged. It was run as
+`make_banner.py` beside this memo is wasi-python's script, unchanged but for a docstring line saying so. It was run as
 
 ```
 uv run --no-project --with fonttools --with uharfbuzz python -I make_banner.py \
