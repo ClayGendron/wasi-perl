@@ -1,4 +1,19 @@
-# wasi-perl
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ClayGendron/wasi-perl/main/docs/assets/wasi-perl-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/ClayGendron/wasi-perl/main/docs/assets/wasi-perl-light.svg">
+    <img alt="WASI-PERL" width="512" src="https://raw.githubusercontent.com/ClayGendron/wasi-perl/main/docs/assets/wasi-perl.svg">
+  </picture>
+</p>
+
+<p align="center">
+  <a href="https://pypi.org/project/wasi-perl/"><img alt="PyPI" src="https://img.shields.io/pypi/v/wasi-perl"></a>
+  <img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-3776AB">
+  <a href="https://github.com/ClayGendron/wasi-perl/actions/workflows/release.yml"><img alt="Release" src="https://github.com/ClayGendron/wasi-perl/actions/workflows/release.yml/badge.svg"></a>
+  <a href="https://github.com/ClayGendron/wasi-perl/blob/main/LICENSE"><img alt="Licence" src="https://img.shields.io/github/license/ClayGendron/wasi-perl"></a>
+  <img alt="Perl 5.42.3" src="https://img.shields.io/badge/Perl-5.42.3-39457E">
+  <img alt="wasm32-wasip1" src="https://img.shields.io/badge/target-wasm32--wasip1-654FF0">
+</p>
 
 **A secure Perl 5 sandbox for agent-generated code.**
 
@@ -6,11 +21,16 @@
 pip install wasi-perl
 ```
 
-wasi-perl is Perl 5.42 compiled to WebAssembly (`wasm32-wasip1`) as one static binary, with the core XS modules linked in and the pure-Perl core library beside it. It is built to run the Perl that AI agents write, above all `perl -ne`, `-pi -e`, `-lane` and `-0777` one-liners over files, kept apart from the host process. By default the sandbox sees no host files, cannot write anything and has no network.
+wasi-perl is Perl 5.42 compiled to WebAssembly (`wasm32-wasip1`) as one static binary, with the core XS modules linked in and the pure-Perl core library beside it. It is built to run the Perl that AI agents write, above all `perl -ne`, `-pi -e`, `-lane` and `-0777` one-liners over files, kept apart from the host. By default the sandbox sees no host files, cannot write anything and has no network.
 
 Run it from Python, from the command line, or load the same `perl.wasm` into any WebAssembly host that supports exception handling and SIMD128.
 
-Every release is tested on Linux (x86-64 and arm64), macOS (arm64) and Windows (x86-64): Perl's own `t/` suite, a set of agent-style one-liners compared byte for byte with native perl 5.42.3 (two differ on Windows, as its filesystem does), and sandbox escape tests. [Modules](https://github.com/ClayGendron/wasi-perl/blob/main/docs/modules.md) lists what is linked in and what is left out. [The sandbox](https://github.com/ClayGendron/wasi-perl/blob/main/docs/sandbox.md) lists what a guest cannot do: `fork`, `exec`, `system`, backticks, pipe opens and signal handlers die with "… is not available in the wasi-perl sandbox". [Fast Perl](https://github.com/ClayGendron/wasi-perl/blob/main/docs/fast-perl.md) says which forms of common programs cost several times fewer instructions: `-0777` for whole-file regex work, a Schwartzian transform for keyed sorts, the compiled-in JSON and CSV parsers, and `use POSIX ()`. It also says that `File::Find` needs a `cwd` to give the right answer.
+- **Safe by default.** No host folder, no network and nothing writable unless you grant it. Every call has a deadline, a memory cap and an output cap. `fork`, `exec`, `system`, backticks, pipe opens and signal handlers die with "… is not available in the wasi-perl sandbox", which `eval` can catch.
+- **Native behaviour.** Every release runs a set of agent-style one-liners compared byte for byte with native perl 5.42.3 (two differ on Windows, as its filesystem does) and sandbox escape tests on Linux (x86-64 and arm64), macOS (arm64) and Windows (x86-64), and Perl's own `t/` suite on Linux.
+- **Fast JSON and CSV.** Cpanel::JSON::XS and Text::CSV_XS are compiled in, behind `JSON::MaybeXS` and `Text::CSV`. [Fast Perl](https://github.com/ClayGendron/wasi-perl/blob/main/docs/fast-perl.md) says which forms of common programs cost several times fewer instructions.
+- **Files from your own code.** A mount serves the sandboxed program's files from a Python object of yours instead of a host folder.
+- **Modules loaded ahead of time.** A preload image you make at install time starts each call with its modules already compiled.
+- **A sibling of [wasi-python](https://github.com/ClayGendron/wasi-python).** Mounts and preload images use wasi-python's API, name for name.
 
 # Installation and quick start
 
@@ -20,9 +40,16 @@ $ wasi-perl run -- -e 'print "hello, WebAssembly\n"'
 {"exit_code": 0, "fuel_used": null, "stderr": "", "stdout": "hello, WebAssembly\n", "trapped": null, "truncated": []}
 ```
 
-Requires Python 3.11 or later and installs `wasmtime` (`>=51,<52`). The first call compiles `perl.wasm` and keeps the compiled module in a cache folder of your own (`~/.cache/wasi_perl` on Linux, `~/Library/Caches/wasi_perl` on macOS, `%LOCALAPPDATA%\wasi_perl\cache` on Windows, or `$WASI_PERL_CACHE`). Never point `cache_dir` or `$WASI_PERL_CACHE` at a folder you grant to a guest, in any process: a compiled module is native code. Within one process the runner refuses to use a cache at, inside or above any folder it has granted writable. A module loaded from the cache is copied into memory, so nothing done to the cache's file afterwards reaches it: on Linux into a sealed memory file that wasmtime maps.
+Requires Python 3.11 or later and installs `wasmtime` (`>=51,<52`). The wheel carries `perl.wasm` and its library, so nothing else is downloaded. The first call compiles `perl.wasm` and caches the compiled module; [The module cache](#the-module-cache) says where, and what to keep it apart from.
 
-Installed by uv, whose default on Linux and Windows links each file from its cache by hard link, wasmtime's native library has a second name in uv's cache. A writable grant that holds such a second name is refused, and a writable grant too large to search (100,000 entries) is refused while one exists. Install with `UV_LINK_MODE=copy` to have no second names.
+# Documentation
+
+- [Modules](https://github.com/ClayGendron/wasi-perl/blob/main/docs/modules.md): what is linked in, what comes from CPAN, what is left out and why, and how to add Perl code of your own.
+- [The sandbox](https://github.com/ClayGendron/wasi-perl/blob/main/docs/sandbox.md): what a sandboxed program cannot do, what still works, and what differs from native Perl.
+- [Fast Perl](https://github.com/ClayGendron/wasi-perl/blob/main/docs/fast-perl.md): the fast way to write common programs in the sandbox, with each speed-up measured, and why `File::Find` needs a `cwd`.
+- [Mounts](https://github.com/ClayGendron/wasi-perl/blob/main/docs/mounts.md): serving the sandboxed program's files from your own code.
+- [Preload images](https://github.com/ClayGendron/wasi-perl/blob/main/docs/snapshots.md): starting calls with their modules loaded, and keeping an image private.
+- [Changelog](https://github.com/ClayGendron/wasi-perl/blob/main/CHANGELOG.md) and [security policy](https://github.com/ClayGendron/wasi-perl/blob/main/SECURITY.md).
 
 # From Python
 
@@ -37,7 +64,7 @@ print(done.exit_code, done.stdout.decode())
 0 2,4,6,8,10
 ```
 
-`run` returns a `Completed` with `exit_code`, `stdout`, `stderr` (bytes), `trapped` (`None`, `"deadline"`, `"out of fuel"`, `"out of file calls"`, or wasmtime's words for another trap), `fuel_used`, `truncated` and `files`, the record of a call with mounts. An uncaught `die` is exit code 255, as in native Perl. Nothing the program does makes `run` raise.
+`run` returns a `Completed` with `exit_code`, `stdout`, `stderr` (bytes), `trapped` (`None`, `"deadline"`, `"out of fuel"`, `"out of file calls"`, or wasmtime's words for another trap), `fuel_used`, `truncated`, `files`, the record of a call with mounts, and `image_sha256`, the image a call from a preload image started from. An uncaught `die` is exit code 255, as in native Perl. Nothing the program does makes `run` raise.
 
 # Grants
 
@@ -88,11 +115,11 @@ A grant is refused before the guest runs when its guest path is not absolute and
 
 # Mounts
 
-A `Mount` serves the guest's files from your own Python code instead of a host folder: rows in a database, an object store, or a permission layer of your own. Your provider answers `stat`, `list` and `read` on normalized paths, and, for a writable mount, `write`, `mkdir`, `remove`, `rmdir` and `rename`. Every provider call is counted in `done.files` and bounded by `max_file_calls`. The API is wasi-python's, name for name. [docs/mounts.md](docs/mounts.md) shows a provider, what each Perl operation costs it, and the limits.
+A `Mount` serves the guest's files from your own Python code instead of a host folder: rows in a database, an object store, or a permission layer of your own. Your provider answers `stat`, `list` and `read` on normalized paths, and, for a writable mount, `write`, `mkdir`, `remove`, `rmdir` and `rename`. Every provider call is counted in `done.files` and bounded by `max_file_calls`. The API is [wasi-python](https://github.com/ClayGendron/wasi-python)'s, name for name. [docs/mounts.md](https://github.com/ClayGendron/wasi-perl/blob/main/docs/mounts.md) shows a provider, what each Perl operation costs it, and the limits.
 
 # Preload images
 
-A *preload image* is the guest's memory after your code ran once. `make_package_snapshot()` loads eight core modules once, and each call given `snapshot=` that image starts with them compiled: a call that loads them runs several times faster, on Linux. You make the image yourself, at install time; wasi-perl ships none. The API is wasi-python's. [docs/snapshots.md](docs/snapshots.md) says what an image keeps, what each call gets afresh, and how to keep its hash seed private.
+A *preload image* is the guest's memory after your code ran once. `make_package_snapshot()` loads eight core modules once, and each call given `snapshot=` that image starts with them compiled: a call that loads them runs several times faster, on Linux. You make the image yourself, at install time; wasi-perl ships none. The API is wasi-python's. [docs/snapshots.md](https://github.com/ClayGendron/wasi-perl/blob/main/docs/snapshots.md) says what an image keeps, what each call gets afresh, and how to keep its hash seed private.
 
 # Limits
 
@@ -128,6 +155,12 @@ $ wasi-perl run --grant /logs=./logs -- -ne 'print if /ERROR/' /logs/app.log
 
 The command exits 0 when the call returned (the JSON says how the program ended), 1 when `run` refused it (one JSON line with `error` and `kind`), 2 for a usage error and 130 for Ctrl-C, which stops a computing guest at once. From Python, Ctrl-C during `run` on the main thread stops the guest and raises `KeyboardInterrupt`.
 
+# The module cache
+
+The first call compiles `perl.wasm` and keeps the compiled module in a cache folder of your own (`~/.cache/wasi_perl` on Linux, `~/Library/Caches/wasi_perl` on macOS, `%LOCALAPPDATA%\wasi_perl\cache` on Windows, or `$WASI_PERL_CACHE`). Never point `cache_dir` or `$WASI_PERL_CACHE` at a folder you grant to a guest, in any process: a compiled module is native code. Within one process the runner refuses to use a cache at, inside or above any folder it has granted writable. A module loaded from the cache is copied into memory, so nothing done to the cache's file afterwards reaches it: on Linux into a sealed memory file that wasmtime maps.
+
+Installed by uv, whose default on Linux and Windows links each file from its cache by hard link, wasmtime's native library has a second name in uv's cache. A writable grant that holds such a second name is refused, and a writable grant too large to search (100,000 entries) is refused while one exists. Install with `UV_LINK_MODE=copy` to have no second names.
+
 # Not protected
 
 - Symbolic links a guest leaves in a writable grant. The guest cannot follow one out of the grant, but your own program, reading the folder afterwards, can.
@@ -141,4 +174,4 @@ The command exits 0 when the call returned (the JSON says how the program ended)
 
 # Licence
 
-The project's code is Apache-2.0. Perl is under the Artistic License or GPL-1.0-or-later; its notice ships inside the wheel.
+The project's code is Apache-2.0. Perl is under the Artistic License or GPL-1.0-or-later; its notice ships inside the wheel. Cpanel::JSON::XS, Text::CSV_XS, JSON::MaybeXS, Text::CSV and Algorithm::Diff are under Perl's own terms.

@@ -8,12 +8,17 @@ requires-python = ">=3.11"
 license = "Apache-2.0 AND (Artistic-1.0-Perl OR GPL-1.0-or-later)"
 license-files = ["LICENSE", "src/wasi_perl/artifacts/Artistic", "src/wasi_perl/artifacts/Copying"]
 authors = [{ name = "Clay Gendron" }]
-keywords = ["wasm", "wasi", "perl", "sandbox", "wasmtime"]
+keywords = ["wasm", "wasi", "webassembly", "perl", "sandbox", "wasmtime", "agents", "llm"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
     "Programming Language :: Perl",
+    "Topic :: Security",
     "Topic :: Software Development :: Interpreters",
 ]
 # wasmtime-py runs the guest: `run()` and the `wasi-perl` command cannot work without it.
@@ -24,7 +29,11 @@ dependencies = ["wasmtime>=51,<52"]
 wasi-perl = "wasi_perl.cli:main"
 
 [project.urls]
+Homepage = "https://github.com/ClayGendron/wasi-perl"
+Documentation = "https://github.com/ClayGendron/wasi-perl#documentation"
 Repository = "https://github.com/ClayGendron/wasi-perl"
+Changelog = "https://github.com/ClayGendron/wasi-perl/blob/main/CHANGELOG.md"
+Issues = "https://github.com/ClayGendron/wasi-perl/issues"
 
 [dependency-groups]
 dev = [
